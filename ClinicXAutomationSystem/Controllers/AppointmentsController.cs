@@ -1,4 +1,4 @@
-﻿using ClinicXAutomationSystem.Models;
+using ClinicXAutomationSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -9,6 +9,7 @@ using System.Web.Mvc;
 
 namespace ClinicXAutomationSystem.Controllers
 {
+    [System.Web.Mvc.Authorize]
     public class AppointmentsController : Controller
     {
         // GET: Appointments

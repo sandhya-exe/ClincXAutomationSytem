@@ -1,4 +1,4 @@
-﻿@model ClinicXAutomationSystem.Models.AppointmentScheduleViewModel
+@model ClinicXAutomationSystem.Models.AppointmentScheduleViewModel
 
 @{
     ViewBag.Title = "ViewAllAppointment";
@@ -90,6 +90,7 @@
                     <th>Status</th>
                     <th>Schedule Date & Time</th>
                     <th>Physician Name</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -101,15 +102,30 @@
                         <td>@appointment.Reason</td>
                         <td>@appointment.Note</td>
                         <td>@appointment.Status</td>
-                        @if (appointment.Status == "Pending")
+                        @if (appointment.Status == "Pending" || appointment.Status == "PENDING")
                         {
                             <td>-</td>
                             <td>-</td>
+                            <td>
+                                @using (Html.BeginForm("CancelAppointment", "Patient", FormMethod.Post))
+                                {
+                                    @Html.Hidden("id", appointment.AppointmentID)
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Cancel this appointment?')">Cancel</button>
+                                }
+                            </td>
                         }
-                        else if (appointment.Status == "Confirmed")
+                        else if (appointment.Status == "Confirmed" || appointment.Status == "CONFIRMED")
                         {
                             <td>@appointment.ScheduleDateTime</td>
                             <td>@appointment.physician.name</td>
+                            <td></td>
+                        }
+                        else
+                        {
+                            <td>@appointment.ScheduleDateTime</td>
+                            <td>@(appointment.physician != null ? appointment.physician.name : "-")</td>
+                            <td></td>
                         }
                     </tr>
                 }

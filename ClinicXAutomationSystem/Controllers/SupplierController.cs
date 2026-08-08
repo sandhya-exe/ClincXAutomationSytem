@@ -1,4 +1,4 @@
-﻿using ClinicXAutomationSystem.Models;
+using ClinicXAutomationSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +8,7 @@ using System.Web.Mvc;
 
 namespace ClinicXAutomationSystem.Controllers
 {
+    [System.Web.Mvc.Authorize]
     public class SupplierController : Controller
     {
         // GET: Supplier

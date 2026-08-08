@@ -1,4 +1,4 @@
-﻿using ClinicXAutomationSystem.Models;
+using ClinicXAutomationSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +7,7 @@ using System.Web.Mvc;
 
 namespace ClinicXAutomationSystem.Controllers
 {
+    [System.Web.Mvc.Authorize]
     public class PhysicianController : Controller
     {
         // GET: Physician
@@ -23,17 +24,18 @@ namespace ClinicXAutomationSystem.Controllers
         }
 
         //View his Appointment
-        
-        public ActionResult ViewAppointment()
+        public ActionResult ViewAppointment(int page = 1)
         {
-            // GET: Appointments/Details/5
             var currentUser = Session["CurrentUser"] as Models.CurrentUserModel;
-
             int curPhysicianId = (int)(currentUser.ReferenceToId);
-            var appointment = db.Appointments.Include("patient").Where(p => p.physicianID == curPhysicianId).ToList();
-
+            const int pageSize = 10;
+            var query = db.Appointments.Include("patient").Where(p => p.physicianID == curPhysicianId);
+            var totalCount = query.Count();
+            var appointment = query.OrderBy(a => a.AppointmentID).Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages  = (int)Math.Ceiling((double)totalCount / pageSize);
+            ViewBag.TotalCount  = totalCount;
             return View(appointment);
-
         }
 
         public ActionResult CreateAdvice(int id)
@@ -108,6 +110,18 @@ namespace ClinicXAutomationSystem.Controllers
             ViewBag.flgTxt = "Show";
 
             return View(advice);
+        }
+
+        [HttpPost]
+        public ActionResult MarkCompleted(int id)
+        {
+            var appt = db.Appointments.Find(id);
+            if (appt != null && appt.Status == "CONFIRMED")
+            {
+                appt.Status = "COMPLETED";
+                db.SaveChanges();
+            }
+            return RedirectToAction("ViewAppointment");
         }
 
         public ActionResult ViewPrescription(int adviceID, string flgBtn, int id)

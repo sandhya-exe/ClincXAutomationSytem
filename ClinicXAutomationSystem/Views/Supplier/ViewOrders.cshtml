@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ClinicXAutomationSystem.Models.PODrugLine>
+@model IEnumerable<ClinicXAutomationSystem.Models.PODrugLine>
 
 @{
     ViewBag.Title = "View Orders";
@@ -131,21 +131,22 @@
                     <td>
                         @using (Html.BeginForm("UpdateOrderStatus", "Supplier", FormMethod.Post))
                         {
-                            <!-- Hidden field for the PODrugId -->
-                            @Html.Hidden("PODrugId", item.PODrugId)
-
-                            <!-- Dropdown for selecting the orderStatus -->
-                            <div class="form-group">
-                                @Html.DropDownList(
-                                         "orderStatus",
-                                         new SelectList(
-                                             new[] { "Pending", "Accepted", "Rejected", "Supplied" },
-                                             item.orderStatus
-                                         ),
-                                         new { @class = "form-control" }
-                                     )
-                                <button type="submit" class="btn" style="background-color: #ADC83726; color: black;">Update</button>
-                            </div>
+                            @Html.Hidden("PODrugID", item.PODrugId)
+                            <input type="hidden" name="orderStatus" value="Accepted" />
+                            <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                        }
+                        @using (Html.BeginForm("UpdateOrderStatus", "Supplier", FormMethod.Post))
+                        {
+                            @Html.Hidden("PODrugID", item.PODrugId)
+                            <input type="hidden" name="orderStatus" value="Rejected" />
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Reject this order?')">Reject</button>
+                        }
+                        @using (Html.BeginForm("UpdateOrderStatus", "Supplier", FormMethod.Post))
+                        {
+                            @Html.Hidden("PODrugID", item.PODrugId)
+                            <input type="hidden" name="orderStatus" value="Supplied" />
+                            <button type="submit" class="btn btn-primary btn-sm">Supplied</button>
                         }
                     </td>
                 </tr>

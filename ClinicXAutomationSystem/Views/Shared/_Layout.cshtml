@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
@@ -7,6 +7,60 @@
     <link href="~/Content/Site.css" rel="stylesheet" type="text/css" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <style>
+        /* Help modal styles */
+        .help-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.6);
+            color: #fff;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-right: 10px;
+            transition: background .2s, border-color .2s, color .2s;
+            flex-shrink: 0;
+        }
+        .help-btn:hover {
+            background: #eeeee4;
+            border-color: #eeeee4;
+            color: #029FB5;
+        }
+        .cred-table th {
+            background: #f0fbfc;
+            color: #029FB5;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            border-bottom: 2px solid #029FB5 !important;
+        }
+        .cred-table td {
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .cred-table code {
+            background: #f0fbfc;
+            border: 1px solid #c8eef2;
+            border-radius: 3px;
+            padding: 1px 6px;
+            color: #01788a;
+            font-size: 12px;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .role-admin    { background:#fee2e2; color:#991b1b; }
+        .role-physician{ background:#dbeafe; color:#1e40af; }
+        .role-patient  { background:#d1fae5; color:#065f46; }
+        .role-chemist  { background:#fef9c3; color:#854d0e; }
+        .role-supplier { background:#f1f5f9; color:#475569; }
+
         /* Style for Register Button */
         .btn-register {
             color: #ffffff;
@@ -122,6 +176,11 @@
                 </form>
             </div>
         </div>*@
+        <!-- Help icon -->
+        <button class="help-btn" type="button" data-bs-toggle="modal" data-bs-target="#demoCredModal" title="Demo Credentials">
+            <i class="fas fa-question"></i>
+        </button>
+
         <div>
             @if (User.Identity.IsAuthenticated == true)
             {
@@ -199,6 +258,64 @@
             <!-- Footer -->
         </section>
     </footer>
+
+    <!-- Demo Credentials Modal -->
+    <div class="modal fade" id="demoCredModal" tabindex="-1" aria-labelledby="demoCredModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background:#029FB5;">
+                    <h5 class="modal-title text-white" id="demoCredModalLabel">
+                        <i class="fas fa-key me-2"></i>Demo Login Credentials
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="table table-bordered cred-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Role</th>
+                                <th>Username</th>
+                                <th>Password</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="ps-3"><span class="role-badge role-admin">Admin</span></td>
+                                <td><code>admin</code></td>
+                                <td><code>admin@123</code></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3"><span class="role-badge role-physician">Physician</span></td>
+                                <td><code>Arju@ClinicB</code></td>
+                                <td><code>Arju0101</code></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3"><span class="role-badge role-patient">Patient</span></td>
+                                <td><code>9@ClinicB</code></td>
+                                <td><code>90101</code></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3"><span class="role-badge role-chemist">Chemist</span></td>
+                                <td><code>Deep@ClinicB</code></td>
+                                <td><code>Deep0101</code></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3"><span class="role-badge role-supplier">Supplier</span></td>
+                                <td><code>Medi@ClinicB</code></td>
+                                <td><code>Medi0101</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer" style="background:#f0fbfc; border-top:1px solid #c8eef2;">
+                    <small class="text-muted me-auto"><i class="fas fa-info-circle me-1"></i>Use these credentials to explore the system.</small>
+                    <a href="@Url.Action("Login","SecurityCredI")" class="btn btn-sm" style="background:#029FB5;color:#fff;">
+                        <i class="fas fa-sign-in-alt me-1"></i>Go to Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="~/Scripts/jquery-3.7.1.min.js"></script>
     <script src="~/Scripts/bootstrap.min.js"></script>

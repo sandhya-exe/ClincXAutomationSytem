@@ -8,8 +8,7 @@ A multi-role clinic management web application built with **ASP.NET MVC 5** and 
 
 - [Overview](#overview)
 - [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [User Roles](#user-roles)
+- [User Roles & Credentials](#user-roles--credentials)
 - [Features](#features)
   - [Public / Home](#public--home)
   - [Authentication](#authentication)
@@ -20,7 +19,7 @@ A multi-role clinic management web application built with **ASP.NET MVC 5** and 
   - [Supplier](#supplier)
 - [Data Models](#data-models)
 - [Database](#database)
-- [NuGet Packages / Dependencies](#nuget-packages--dependencies)
+- [NuGet Packages](#nuget-packages)
 - [Getting Started](#getting-started)
 - [Folder Structure](#folder-structure)
 
@@ -32,11 +31,11 @@ A multi-role clinic management web application built with **ASP.NET MVC 5** and 
 
 | Role | Responsibility |
 |------|----------------|
-| **Admin** | Manages all entities — patients, physicians, chemists, suppliers, and appointments |
-| **Patient** | Books appointments, views medical advice & prescriptions, updates profile, logs symptoms |
-| **Physician** | Reviews appointments, writes advice and prescriptions for patients |
-| **Chemist** | Manages drug inventory, raises purchase orders to suppliers |
-| **Supplier** | Views and fulfils purchase orders from the clinic chemist |
+| **Admin** | Manages all entities — patients, physicians, chemists, suppliers; assigns physicians to appointments |
+| **Patient** | Books and cancels appointments, views medical advice & prescriptions, updates profile, logs symptoms, views medical history & reports |
+| **Physician** | Reviews appointments, writes advice and prescriptions, marks appointments complete |
+| **Chemist** | Manages drug inventory with stock/expiry alerts, raises purchase orders to suppliers |
+| **Supplier** | Accepts, rejects, or fulfils purchase order lines from the clinic chemist |
 
 ---
 
@@ -48,9 +47,9 @@ A multi-role clinic management web application built with **ASP.NET MVC 5** and 
 | **Web Framework** | ASP.NET MVC 5.2.9 |
 | **View Engine** | Razor (`.cshtml`) |
 | **ORM** | Entity Framework 6.4.4 (Database-First) |
-| **Database** | Microsoft SQL Server (via EF `ClinicDBEntitiess` context) |
-| **Authentication** | ASP.NET Forms Authentication (`FormsAuthentication`) |
-| **Session Management** | ASP.NET Session (`HttpSessionState`) |
+| **Database** | Microsoft SQL Server / LocalDB (`ClinicDB`) |
+| **Authentication** | ASP.NET Forms Authentication + `[Authorize]` on all protected controllers |
+| **Session Management** | ASP.NET Session (`HttpSessionState` — `CurrentUserModel`) |
 | **Front-end CSS** | Bootstrap 5.3.3 (CDN) |
 | **Front-end JS** | jQuery 3.7.1, Bootstrap Bundle JS |
 | **Validation** | jQuery Validation 1.21.0 + Microsoft Unobtrusive Validation 4.0.0 |
@@ -59,79 +58,28 @@ A multi-role clinic management web application built with **ASP.NET MVC 5** and 
 
 ---
 
-## Project Structure
+## User Roles & Credentials
 
-```
-ClinicXAutomationSystem/
-├── App_Start/
-│   └── RouteConfig.cs              # Default MVC routing configuration
-├── Content/
-│   ├── Site.css                    # Custom application styles
-│   ├── bootstrap*.css              # Bootstrap CSS variants (grid, reboot, utilities)
-│   └── images/                     # All application image assets
-├── Controllers/
-│   ├── AdminController.cs          # Admin CRUD operations for all entities
-│   ├── AppointmentsController.cs   # Full appointment CRUD (admin-level)
-│   ├── ChemistController.cs        # Drug management & purchase orders
-│   ├── HomeController.cs           # Public pages (landing, features, drug list)
-│   ├── PatientController.cs        # Patient dashboard, appointments, advice, symptoms
-│   ├── PhysicianController.cs      # Physician dashboard, advice, prescriptions
-│   ├── RegisterController.cs       # New patient self-registration
-│   ├── SecurityCredIController.cs  # Login / Logout (Forms Authentication)
-│   └── SupplierController.cs       # Supplier order view & status update
-├── Models/
-│   ├── ClinicModel.edmx            # Entity Data Model (Database-First)
-│   ├── ClinicModel.Context.cs      # EF DbContext (ClinicDBEntitiess)
-│   ├── Appointment.cs              # Appointment entity
-│   ├── advice.cs                   # Medical advice entity
-│   ├── chemist.cs                  # Chemist entity
-│   ├── drug.cs                     # Drug entity
-│   ├── patient.cs                  # Patient entity
-│   ├── patientHistory.cs           # Patient history entity
-│   ├── patientReport.cs            # Patient report entity
-│   ├── PatientSymptom.cs           # Patient–symptom join entity
-│   ├── physician.cs                # Physician entity
-│   ├── POHeader.cs                 # Purchase order header entity
-│   ├── PODrugLine.cs               # Purchase order line item entity
-│   ├── prescription.cs             # Prescription entity
-│   ├── supplier.cs                 # Supplier entity
-│   ├── symptom.cs                  # Symptom catalogue entity
-│   ├── User.cs                     # System user (credentials) entity
-│   ├── UserViewModel.cs            # Login form view model
-│   ├── AppointmentScheduleViewModel.cs  # Splits appointments into past/upcoming
-│   ├── PaitientSymptomsViewModel.cs     # Symptom selection view model
-│   └── ValidateConfig.cs           # Validation configuration helpers
-├── Views/
-│   ├── Admin/                      # Admin views for all entity management
-│   ├── Appointments/               # Full CRUD appointment views
-│   ├── Chemist/                    # Drug & purchase order views
-│   ├── Home/                       # Public landing pages
-│   ├── Patient/                    # Patient portal views
-│   ├── Physician/                  # Physician portal views
-│   ├── Register/                   # Self-registration form
-│   ├── SecurityCredI/              # Login view
-│   ├── Supplier/                   # Supplier order views
-│   └── Shared/
-│       └── _Layout.cshtml          # Master layout (navbar, footer)
-├── Scripts/                        # jQuery, Bootstrap JS, validation scripts
-├── Global.asax / Global.asax.cs    # Application startup & route registration
-├── Web.config                      # App configuration (EF, auth, connection string)
-└── packages.config                 # NuGet package manifest
-```
+All protected controllers require login. Unauthenticated requests are redirected to `/SecurityCredI/Login`.
 
----
+| Role | Username | Password |
+|------|----------|----------|
+| **Admin** | `admin` | `admin@123` |
+| **Physician** | `Arju@ClinicB` | `Arju0101` |
+| **Patient** | `9@ClinicB` | `90101` |
+| **Chemist** | `Deep@ClinicB` | `Deep0101` |
+| **Supplier** | `Medi@ClinicB` | `Medi0101` |
 
-## User Roles
+> A **? (help) icon** in the navbar shows all demo credentials in a modal on any page.
 
-The system supports five roles. After login, users are redirected to their role-specific dashboard (`/RoleName/Index`).
+**Credential generation rules (for new records created by Admin):**
 
-| Role | Login Username Format | Default Password Format |
-|------|-----------------------|------------------------|
-| Admin | `admin` | (manually set) |
-| Physician | `[first4chars]@ClinicB` | `[first4chars][ddMM]` |
-| Patient | `[nameLen-1]@ClinicB` | `[nameLen-1][ddMM]` |
-| Chemist | `[first4chars]@ClinicB` | `[first4chars][ddMM]` |
-| Supplier | `[first4chars]@ClinicB` | `[first4chars][ddMM]` |
+| Role | Username format | Password format |
+|------|-----------------|-----------------|
+| Physician | `first4chars@ClinicB` | `first4chars` + `ddMM` |
+| Patient | `(nameLen-1)@ClinicB` | `(nameLen-1)` + `ddMM` |
+| Chemist | `first4chars@ClinicB` | `first4chars` + `ddMM` |
+| Supplier | `first4chars@ClinicB` | `first4chars` + `ddMM` |
 
 ---
 
@@ -144,55 +92,64 @@ The system supports five roles. After login, users are redirected to their role-
 - **Services page** — clinic services overview
 - **Drug catalogue** — publicly browsable drug list with name, description, price, stock, and expiry
 - **Support page** — help and contact information
-- **Contact Us page** — clinic contact form/details
+- **Contact Us page** — clinic contact details
+- **Demo credentials modal** — `?` icon in navbar shows login credentials for all roles
 
 ### Authentication
 
-- **Login** (`/SecurityCredI/Login`) — username/password authentication using Forms Authentication; session stores `CurrentUserModel` with role, username, and reference ID
+- **Login** (`/SecurityCredI/Login`) — username/password authentication; session stores `CurrentUserModel` with role, username, and reference ID
 - **Logout** — clears authentication cookie and redirects to login
-- **Self-registration** (`/Register/Register`) — new patients can register; account is created in `INACTIVE` state pending admin approval
+- **Self-registration** (`/Register/Register`) — new patients register; account starts as `INACTIVE` pending admin approval
+- **Route protection** — `[Authorize]` applied at class level on all role controllers; unauthenticated hits redirect to login automatically
 
 ### Admin
 
-Full CRUD management for all system entities:
+**Dashboard** (`/Admin/Index`) — summary stat cards:
+- Total Patients · Total Physicians · Pending Appointments
+- Total Drugs · Low-Stock Drugs (highlighted red if > 0) · Total Suppliers
 
-- **Physicians** — create, view, edit, delete; auto-generates system credentials on creation
-- **Patients** — create, view, edit, delete, activate registered patients; auto-generates system credentials
-- **Chemists** — create, view, edit, delete; auto-generates system credentials
-- **Suppliers** — create, view, edit, delete; auto-generates system credentials
-- **Appointments** — view all appointments across the clinic
+**Physicians** — Create, View (paginated, 10/page), Edit, Delete; auto-generates login credentials on creation  
+**Patients** — Create, View (paginated), Edit, Delete, Activate registered patients; auto-generates login credentials  
+**Chemists** — Create, View, Edit, Delete; auto-generates login credentials  
+**Suppliers** — Create, View, Edit, Delete; auto-generates login credentials  
+**Appointments** — View all appointments; **assign a physician** to any pending appointment via inline dropdown → status changes to `CONFIRMED`
 
 ### Patient
 
 - **Dashboard** (`/Patient/Index`) — personalised greeting and navigation hub
-- **Book Appointment** — submit appointment requests with date, criticality level, reason, and notes; status defaults to `Pending`
-- **View Appointments** — tabbed view separating **upcoming** vs **past** appointments (with assigned physician)
-- **View Advice & Prescriptions** — see medical advice given by physician; toggle to show/hide drug prescriptions per advice record
-- **Edit Profile** — update name, contact, email, and address
-- **Medical History / Symptoms** — select symptoms from a categorised list; selections are stored and viewable by their physician
+- **Book Appointment** — submit requests with date, criticality (`LOW`/`MED`/`HIGH`), reason, notes; status defaults to `Pending`
+- **View Appointments** — tabbed view separating **upcoming** vs **past**; **Cancel** button on `PENDING` appointments (with confirmation prompt)
+- **View Advice & Prescriptions** — see medical advice from physician; toggle to show/hide drug prescriptions per advice record; **Print Prescription** button (browser print, formatted for A4)
+- **Medical History & Reports** (`/Patient/ViewHistory`) — two cards: Medical History (artifacts + notes) and Reports (type, date, details)
+- **Edit Profile** — update name, contact, email, address
+- **Symptoms** (`/Patient/AddViewHistory`) — select symptoms from a categorised checklist; stored and visible to the assigned physician
 
 ### Physician
 
 - **Dashboard** (`/Physician/Index`) — greeting and navigation
-- **View Appointments** — list of all appointments assigned to the logged-in physician
-- **Create Advice** — write a consultation note (advice) for a patient appointment; add one or more drug prescriptions inline using a dynamic partial-view form
-- **View Advice** — review previously written advice for a specific appointment; toggle drug prescription details
+- **View Appointments** (`/Physician/ViewAppointment`) — paginated list of all appointments assigned to the logged-in physician; **Mark Complete** button on `CONFIRMED` rows → status becomes `COMPLETED`
+- **Create Advice** — write a consultation note for a patient appointment; add multiple drug prescriptions inline using a dynamic partial-view form
+- **View Advice** — review previously written advice; toggle drug prescription details; **Print Prescription** button
 - **Patient Details** — view a patient's reported symptom history grouped by category
 
 ### Chemist
 
-- **Dashboard** (`/Chemist/Index`)
-- **Drug Management** — full CRUD for the drug catalogue (name, description, price, stock, expiry); expiry date validation prevents past dates
-- **Create Purchase Order** — select a supplier and add multiple drug line items dynamically; each line item has quantity and drug selection
-- **View Purchase Orders** — see all raised POs with supplier and drug-line details
-- **Purchase Order landing** — navigation hub for PO operations
+- **Dashboard** (`/Chemist/Index`) — alert banners:
+  - 🔴 Out-of-stock drugs count
+  - 🟡 Drugs expiring within 90 days
+  - ⚫ Already-expired drugs
+- **Drug Management** — full CRUD for the drug catalogue (paginated, 10/page); expiry date validation prevents past dates
+- **Create Purchase Order** — select a supplier and add multiple drug lines dynamically
+- **View Purchase Orders** — all raised POs with supplier and drug-line details
 
 ### Supplier
 
-- **Dashboard** (`/Supplier/Index`)
-- **View Pending Orders** — see all purchase order lines assigned to the logged-in supplier that have not yet been supplied
-- **Update Order Status** — mark individual drug order lines as `Supplied`
-- **View Supplied Orders** — history of all previously fulfilled order lines
+- **Dashboard** (`/Supplier/Index`) — navigation hub
+- **View Pending Orders** — all non-supplied order lines for the logged-in supplier with three action buttons per line:
+  - ✅ **Accept** — marks line as `Accepted`
+  - ❌ **Reject** — marks line as `Rejected` (with confirmation)
+  - 📦 **Supplied** — marks line as `Supplied`
+- **View Supplied Orders** — history of all fulfilled order lines
 
 ---
 
@@ -213,17 +170,15 @@ Key relationships:
 - A **patient** can have many **Appointments**; each Appointment is optionally assigned to a **physician**
 - A **physician** creates **advice** records linked to an Appointment, each with one or more **prescriptions** (linking to a **drug**)
 - A **chemist** raises **POHeaders** (purchase orders) against a **supplier**, with individual **PODrugLines** per drug
-- A **supplier** manages the fulfilment status of each **PODrugLine**
+- A **supplier** manages the fulfilment status (`Pending` → `Accepted` / `Rejected` → `Supplied`) of each **PODrugLine**
 
 ---
 
 ## Database
 
-The project uses **Entity Framework 6 Database-First** approach with an `.edmx` model file ([`ClinicModel.edmx`](Models/ClinicModel.edmx)). The `DbContext` class is [`ClinicDBEntitiess`](Models/ClinicModel.Context.cs).
+The project uses **Entity Framework 6 Database-First** with an `.edmx` model file. The `DbContext` class is `ClinicDBEntitiess`. The connection string targets `(localdb)\MSSQLLocalDB` → `ClinicDB`.
 
-The connection string is configured in [`Web.config`](Web.config) and points to a SQL Server instance.
-
-**Core tables:**
+### Tables (15)
 
 | Table | Description |
 |-------|-------------|
@@ -231,19 +186,32 @@ The connection string is configured in [`Web.config`](Web.config) and points to 
 | `physicians` | Physician profiles and specialisation |
 | `chemists` | Chemist staff records |
 | `suppliers` | Drug supplier records |
-| `Appointments` | Clinic appointments linking patients and physicians |
-| `advices` | Physician consultation notes per appointment |
-| `prescriptions` | Drug prescriptions linked to advice records |
-| `drugs` | Drug catalogue with pricing, stock, and expiry |
-| `symptoms` | Master list of symptoms grouped by category |
+| `Appointment` | Clinic appointments linking patients and physicians; Status: `PENDING` / `CONFIRMED` / `COMPLETED` |
+| `advice` | Physician consultation notes per appointment |
+| `prescription` | Drug prescriptions linked to advice records |
+| `drugs` | Drug catalogue with pricing, stock (`YES`/`NO`), and expiry |
+| `symptoms` | Master list of 33 symptoms across 7 categories |
 | `PatientSymptoms` | Patient–symptom associations |
+| `patientHistory` | Patient historical medical artifacts and notes |
+| `patientReports` | Patient diagnostic reports with type, date, and details |
 | `POHeaders` | Purchase order headers |
-| `PODrugLines` | Purchase order line items per drug |
-| `Users` | System user credentials and role mapping |
+| `PODrugLines` | PO line items per drug; Status: `Pending` / `Accepted` / `Rejected` / `Supplied` |
+| `User` | System user credentials and role mapping |
+
+### Check Constraints
+
+| Table | Column | Allowed Values |
+|-------|--------|----------------|
+| `Appointment` | `Status` | `PENDING`, `CONFIRMED`, `COMPLETED` |
+| `Appointment` | `Criticality` | `LOW`, `MED`, `HIGH` |
+| `drugs` | `Stock` | `YES`, `NO` |
+| `patients` | `gender` | `MALE`, `FEMALE`, `OTHER` |
+| `patients` | `status` | `ACTIVE`, `INACTIVE` |
+| `PODrugLine` | `orderStatus` | `Pending`, `Accepted`, `Rejected`, `Supplied` |
 
 ---
 
-## NuGet Packages / Dependencies
+## NuGet Packages
 
 | Package | Version | Purpose |
 |---------|---------|---------|
@@ -257,7 +225,7 @@ The connection string is configured in [`Web.config`](Web.config) and points to 
 | `Microsoft.CodeDom.Providers.DotNetCompilerPlatform` | 2.0.1 | Roslyn compiler support |
 | `Microsoft.Web.Infrastructure` | 2.0.0 | Web infrastructure helpers |
 
-CDN dependencies (loaded in layout):
+CDN dependencies (loaded in `_Layout.cshtml`):
 - **Bootstrap 5.3.3** — responsive grid and UI components
 - **Font Awesome 5.15.4** — icons
 
@@ -269,29 +237,93 @@ CDN dependencies (loaded in layout):
 
 - Visual Studio 2019 / 2022
 - .NET Framework 4.8
-- SQL Server (LocalDB or full instance)
+- SQL Server (LocalDB — ships with Visual Studio)
 
 ### Setup Steps
 
-1. **Clone / open** the project in Visual Studio.
-2. **Restore NuGet packages** — right-click the solution → _Restore NuGet Packages_.
-3. **Configure the connection string** in [`Web.config`](Web.config) to point to your SQL Server instance.
-4. **Apply the database** — the project uses Database-First EF; run your existing SQL schema script or use the `.edmx` to generate the database.
+1. **Clone / open** the solution `ClinicXAutomationSystem.sln` in Visual Studio.
+
+2. **Restore NuGet packages** — right-click solution → *Restore NuGet Packages*, or run:
+   ```
+   nuget restore ClinicXAutomationSystem.sln
+   ```
+
+3. **Create the database** — run the single all-in-one script against LocalDB:
+   ```
+   sqlcmd -S "(localdb)\MSSQLLocalDB" -i "ClinicX_Setup.sql"
+   ```
+   This creates `ClinicDB`, all 15 tables, constraints, and inserts all seed data (physicians, patients, drugs, appointments, prescriptions, history, reports, purchase orders, and all user credentials).
+
+4. **Verify `Web.config`** — the connection string should already point to LocalDB:
+   ```xml
+   <add name="ClinicDBEntitiess"
+        connectionString="...data source=(localdb)\MSSQLLocalDB;initial catalog=ClinicDB;..." />
+   ```
+
 5. **Build** the solution (`Ctrl+Shift+B`).
-6. **Run** (`F5`) — the application starts at the Home landing page (`/Home/Index`).
-7. **Seed an Admin user** directly in the `Users` table with `Role = 'Admin'` to bootstrap the system.
+
+6. **Run** (`F5`) — application starts at `http://localhost:55351/Home/Index`.
+
+7. **Log in** using any demo credential (visible via the `?` icon in the navbar):
+   - Admin: `admin` / `admin@123`
+   - Physician: `Arju@ClinicB` / `Arju0101`
+   - Patient: `9@ClinicB` / `90101`
+   - Chemist: `Deep@ClinicB` / `Deep0101`
+   - Supplier: `Medi@ClinicB` / `Medi0101`
+
+### SQL File
+
+Run `ClinicX_Setup.sql` — single file that creates `ClinicDB`, all 15 tables, constraints, and all seed data.
 
 ---
 
-## Folder Structure Summary
+## Folder Structure
 
 ```
-Controllers/   → Business logic & HTTP request handling (9 controllers)
-Models/        → EF entities, view models, and data context
-Views/         → Razor .cshtml templates organised by controller
-Content/       → CSS stylesheets and static image assets
-Scripts/       → JavaScript files (jQuery, Bootstrap, validation)
-App_Start/     → Application startup configuration (routing)
+ClinicXAutomationSystem/
+├── App_Start/
+│   └── RouteConfig.cs              # Default MVC routing (Home/Index)
+├── Content/
+│   ├── Site.css                    # Custom application styles
+│   ├── bootstrap*.css              # Bootstrap CSS variants
+│   └── images/                     # All application image assets
+├── Controllers/
+│   ├── AdminController.cs          # [Authorize] — dashboard stats, CRUD for all entities, assign physician
+│   ├── AppointmentsController.cs   # [Authorize] — full appointment CRUD
+│   ├── ChemistController.cs        # [Authorize] — drug management + POs + stock/expiry alerts
+│   ├── HomeController.cs           # Public — landing, features, drug catalogue
+│   ├── PatientController.cs        # [Authorize] — appointments, advice, history, reports, symptoms
+│   ├── PhysicianController.cs      # [Authorize] — appointments, advice, prescriptions, mark complete
+│   ├── RegisterController.cs       # Public — self-registration
+│   ├── SecurityCredIController.cs  # Public — login / logout
+│   └── SupplierController.cs       # [Authorize] — view/accept/reject/supply orders
+├── Models/
+│   ├── ClinicModel.edmx            # Entity Data Model (Database-First)
+│   ├── ClinicModel.Context.cs      # EF DbContext (ClinicDBEntitiess)
+│   ├── [entity].cs                 # EF-generated entity classes
+│   ├── UserViewModel.cs            # Login form + CurrentUserModel (session)
+│   ├── AppointmentScheduleViewModel.cs  # Splits appointments into past/upcoming
+│   ├── PaitientSymptomsViewModel.cs     # Symptom selection view model
+│   └── ValidateConfig.cs
+├── Views/
+│   ├── Admin/                      # Dashboard, CRUD views, appointment assignment
+│   ├── Appointments/               # Full CRUD appointment views
+│   ├── Chemist/                    # Drug CRUD, PO creation/view, alert dashboard
+│   ├── Home/                       # Public landing pages
+│   ├── Patient/                    # Dashboard, appointments, advice, history, reports, symptoms
+│   ├── Physician/                  # Dashboard, appointments, advice, prescriptions
+│   ├── Register/                   # Self-registration form
+│   ├── SecurityCredI/              # Login view
+│   ├── Supplier/                   # Order management (accept/reject/supply)
+│   └── Shared/
+│       ├── _Layout.cshtml          # Master layout (navbar with ? help icon, footer)
+│       └── ErrorHttpStatus.cshtml  # Error page
+├── Scripts/                        # jQuery, Bootstrap JS, validation scripts
+├── Global.asax / Global.asax.cs    # Application startup & route registration
+├── Web.config                      # EF, auth, connection string configuration
+└── packages.config                 # NuGet package manifest
+
+ClinicX_Setup.sql                   # One-file DB setup: schema + constraints + all seed data
 ```
 
 ---

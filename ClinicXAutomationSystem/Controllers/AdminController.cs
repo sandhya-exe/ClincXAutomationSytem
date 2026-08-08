@@ -1,4 +1,4 @@
-﻿using ClinicXAutomationSystem.Models;
+using ClinicXAutomationSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -9,6 +9,7 @@ using System.Web.Mvc;
 
 namespace ClinicXAutomationSystem.Controllers
 {
+    [System.Web.Mvc.Authorize]
     public class AdminController : Controller
     {
         // GET: Admin
@@ -17,13 +18,25 @@ namespace ClinicXAutomationSystem.Controllers
 
         public ActionResult Index()
         {
+            ViewBag.TotalPatients        = db.patients.Count();
+            ViewBag.TotalPhysicians      = db.physicians.Count();
+            ViewBag.PendingAppointments  = db.Appointments.Count(a => a.Status == "PENDING");
+            ViewBag.TotalDrugs           = db.drugs.Count();
+            ViewBag.LowStockDrugs        = db.drugs.Count(d => d.Stock == "NO");
+            ViewBag.TotalSuppliers       = db.suppliers.Count();
             return View();
         }
 
-        //Get Physician 
-        public ActionResult PhysicianIndex()
+        //Get Physician
+        public ActionResult PhysicianIndex(int page = 1)
         {
-            return View(db.physicians.ToList());
+            const int pageSize = 10;
+            var totalCount = db.physicians.Count();
+            var physicians = db.physicians.OrderBy(p => p.physicianID).Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages  = (int)Math.Ceiling((double)totalCount / pageSize);
+            ViewBag.TotalCount  = totalCount;
+            return View(physicians);
         }
         public ActionResult PhysicianCreate()
         {
@@ -150,9 +163,15 @@ namespace ClinicXAutomationSystem.Controllers
 
 
         // GET: patients
-        public ActionResult PatientIndex()
+        public ActionResult PatientIndex(int page = 1)
         {
-            return View(db.patients.ToList());
+            const int pageSize = 10;
+            var totalCount = db.patients.Count();
+            var patients = db.patients.OrderBy(p => p.patientID).Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages  = (int)Math.Ceiling((double)totalCount / pageSize);
+            ViewBag.TotalCount  = totalCount;
+            return View(patients);
         }
 
       
@@ -557,9 +576,26 @@ namespace ClinicXAutomationSystem.Controllers
         }
         //--------------------------Appointment--------------------------
         public ActionResult AppointmentIndex()
-
         {
-            return View();
+            var appointments = db.Appointments
+                .Include("patient")
+                .Include("physician")
+                .ToList();
+            ViewBag.Physicians = new SelectList(db.physicians.ToList(), "physicianID", "name");
+            return View(appointments);
+        }
+
+        [HttpPost]
+        public ActionResult AssignPhysician(int appointmentID, int physicianID)
+        {
+            var appt = db.Appointments.Find(appointmentID);
+            if (appt != null)
+            {
+                appt.physicianID = physicianID;
+                appt.Status = "CONFIRMED";
+                db.SaveChanges();
+            }
+            return RedirectToAction("AppointmentIndex");
         }
 
 

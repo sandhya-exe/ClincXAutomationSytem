@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ClinicXAutomationSystem.Models.patient>
+@model IEnumerable<ClinicXAutomationSystem.Models.patient>
 
 @{
     ViewBag.Title = "All Patients";
@@ -52,6 +52,21 @@
             }
         </tbody>
     </table>
+
+    <!-- Pagination -->
+    @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+    {
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("PatientIndex", new { page = i })">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
 
     <div class="text-center mt-4">
         <p>

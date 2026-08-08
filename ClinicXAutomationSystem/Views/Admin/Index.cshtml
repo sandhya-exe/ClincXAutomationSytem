@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewBag.Title = "Index";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -9,6 +9,65 @@
     <h2 class="dashboard-title">Admin Dashboard</h2>
     <hr class="dashboard-hr">
 </div>
+
+<!-- Summary Stats -->
+<div class="row text-center mb-4" style="margin-top:10px;">
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <div class="stat-card" style="border-top:4px solid #029FB5;">
+            <div class="stat-icon"><i class="fa fa-users"></i></div>
+            <div class="stat-number">@ViewBag.TotalPatients</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <div class="stat-card" style="border-top:4px solid #007bff;">
+            <div class="stat-icon" style="color:#007bff;"><i class="fa fa-user-md"></i></div>
+            <div class="stat-number" style="color:#007bff;">@ViewBag.TotalPhysicians</div>
+            <div class="stat-label">Total Physicians</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <div class="stat-card" style="border-top:4px solid #fd7e14;">
+            <div class="stat-icon" style="color:#fd7e14;"><i class="fa fa-calendar-check"></i></div>
+            <div class="stat-number" style="color:#fd7e14;">@ViewBag.PendingAppointments</div>
+            <div class="stat-label">Pending Appointments</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <div class="stat-card" style="border-top:4px solid #28a745;">
+            <div class="stat-icon" style="color:#28a745;"><i class="fa fa-pills"></i></div>
+            <div class="stat-number" style="color:#28a745;">@ViewBag.TotalDrugs</div>
+            <div class="stat-label">Total Drugs</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <div class="stat-card" style="border-top:4px solid @(ViewBag.LowStockDrugs > 0 ? "#dc3545" : "#6c757d");">
+            <div class="stat-icon" style="color:@(ViewBag.LowStockDrugs > 0 ? "#dc3545" : "#6c757d");"><i class="fa fa-exclamation-triangle"></i></div>
+            <div class="stat-number" style="color:@(ViewBag.LowStockDrugs > 0 ? "#dc3545" : "#6c757d");">@ViewBag.LowStockDrugs</div>
+            <div class="stat-label">Low Stock Drugs</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <div class="stat-card" style="border-top:4px solid #6c757d;">
+            <div class="stat-icon" style="color:#6c757d;"><i class="fa fa-truck"></i></div>
+            <div class="stat-number" style="color:#6c757d;">@ViewBag.TotalSuppliers</div>
+            <div class="stat-label">Total Suppliers</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 16px 10px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .stat-icon { font-size: 1.8rem; color: #029FB5; margin-bottom: 6px; }
+    .stat-number { font-size: 2rem; font-weight: bold; color: #029FB5; }
+    .stat-label { font-size: 0.8rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+
 
 <div class="row row-cols-1 row-cols-md-2 g-4">
     <!-- Physician Card -->

@@ -1,4 +1,4 @@
-﻿//using ClinicXAutomationSystem.Models;
+//using ClinicXAutomationSystem.Models;
 //using System;
 //using System.Collections.Generic;
 //using System.Data.Entity;
@@ -234,6 +234,7 @@ using System.Web.Mvc;
 
 namespace ClinicXAutomationSystem.Controllers
 {
+    [System.Web.Mvc.Authorize]
     public class ChemistController : Controller
     {
         private ClinicDBEntitiess db = new ClinicDBEntitiess();
@@ -241,6 +242,11 @@ namespace ClinicXAutomationSystem.Controllers
         // GET: Chemist
         public ActionResult Index()
         {
+            var today = DateTime.Today;
+            var ninetyDays = today.AddDays(90);
+            ViewBag.LowStockCount = db.drugs.Count(d => d.Stock == "NO");
+            ViewBag.ExpiringCount = db.drugs.Count(d => d.expiry <= ninetyDays && d.expiry >= today);
+            ViewBag.ExpiredCount  = db.drugs.Count(d => d.expiry < today);
             return View();
         }
         public ActionResult PurchaseOrder()
@@ -357,10 +363,15 @@ namespace ClinicXAutomationSystem.Controllers
             return View(model);
         }
 
-        public ActionResult DrugIndex()
+        public ActionResult DrugIndex(int page = 1)
         {
-
-            return View(db.drugs.ToList());
+            const int pageSize = 10;
+            var totalCount = db.drugs.Count();
+            var drugs = db.drugs.OrderBy(d => d.drugID).Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages  = (int)Math.Ceiling((double)totalCount / pageSize);
+            ViewBag.TotalCount  = totalCount;
+            return View(drugs);
         }
 
         // GET: Drug/Details/5

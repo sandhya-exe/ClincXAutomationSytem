@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewBag.Title = "Index";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -81,6 +81,29 @@
 </head>
 <body>
     <h2>Your Dashboard</h2>
+
+    <!-- Alert Banners -->
+    @if (ViewBag.LowStockCount != null && ViewBag.LowStockCount > 0)
+    {
+        <div class="alert alert-danger" role="alert">
+            &#9888; @ViewBag.LowStockCount drug(s) are out of stock.
+            <a href="@Url.Action("DrugIndex", "Chemist")" class="alert-link ms-2">View Drugs &rarr;</a>
+        </div>
+    }
+    @if (ViewBag.ExpiringCount != null && ViewBag.ExpiringCount > 0)
+    {
+        <div class="alert alert-warning" role="alert">
+            &#9203; @ViewBag.ExpiringCount drug(s) expire within 90 days.
+            <a href="@Url.Action("DrugIndex", "Chemist")" class="alert-link ms-2">View Drugs &rarr;</a>
+        </div>
+    }
+    @if (ViewBag.ExpiredCount != null && ViewBag.ExpiredCount > 0)
+    {
+        <div class="alert alert-dark" role="alert">
+            &#128683; @ViewBag.ExpiredCount drug(s) have already expired.
+            <a href="@Url.Action("DrugIndex", "Chemist")" class="alert-link ms-2">View Drugs &rarr;</a>
+        </div>
+    }
 
     <div class="card-container">
         <!-- Card 1: Purchase Order -->

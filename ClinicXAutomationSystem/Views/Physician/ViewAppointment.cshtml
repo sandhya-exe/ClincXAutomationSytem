@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ClinicXAutomationSystem.Models.Appointment>
+@model IEnumerable<ClinicXAutomationSystem.Models.Appointment>
 @{
     ViewBag.Title = "View Appointments";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -134,11 +134,12 @@
                 <th><i class="fas fa-stethoscope icon"></i>Reason</th>
                 <th><i class="fas fa-file-alt icon"></i>Note</th>
 
-                @if (Model.Any(appointment => appointment.Status == "Confirmed"))
+                @if (Model.Any(appointment => appointment.Status == "Confirmed" || appointment.Status == "CONFIRMED"))
                 {
                     <th><i class="fas fa-user icon"></i>Patient Name</th>
-                    <th><i class="fas fa-clock icon"></i>Scheduled Date & Time</th>
+                    <th><i class="fas fa-clock icon"></i>Scheduled Date &amp; Time</th>
                     <th><i class="fas fa-comments icon"></i>Advice</th>
+                    <th>Action</th>
                 }
             </tr>
         </thead>
@@ -157,7 +158,7 @@
                     <td>@appointment.Reason</td>
                     <td>@appointment.Note</td>
 
-                    @if (appointment.Status == "Confirmed")
+                    @if (appointment.Status == "Confirmed" || appointment.Status == "CONFIRMED")
                     {
                         <td>@appointment.patient.name</td>
                         <td>@appointment.ScheduleDateTime</td>
@@ -172,6 +173,13 @@
                                 @Html.ActionLink("View Advice", "ViewAdvice", new { id = appointment.AppointmentID }, new { @class = "btn btn-info" })
                             }
                         </td>
+                        <td>
+                            @using (Html.BeginForm("MarkCompleted", "Physician", FormMethod.Post))
+                            {
+                                @Html.Hidden("id", appointment.AppointmentID)
+                                <button type="submit" class="btn btn-success btn-sm">Mark Complete</button>
+                            }
+                        </td>
                     }
                 </tr>
             }
@@ -183,6 +191,21 @@ else
     <p class="no-appointments">No appointments found.</p>
 }
 
+
+<!-- Pagination -->
+@if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" href="@Url.Action("ViewAppointment", new { page = i })">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
 
 <div>
     @Html.ActionLink("Back to Dashboard", "Index", "Physician")

@@ -1,0 +1,94 @@
+@model IEnumerable<ClinicXAutomationSystem.Models.patientHistory>
+
+@{
+    ViewBag.Title = "Medical History & Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var reports = ViewBag.Reports as IEnumerable<ClinicXAutomationSystem.Models.patientReport>;
+}
+
+<style>
+    .section-heading {
+        color: #029FB5;
+        border-bottom: 2px solid #029FB5;
+        padding-bottom: 6px;
+        margin-bottom: 16px;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4" style="color:#029FB5;">Medical History &amp; Reports</h2>
+
+    <div class="row">
+        <!-- Medical History Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h4 class="section-heading">Medical History</h4>
+                    @if (Model != null && Model.Any())
+                    {
+                        <table class="table table-striped table-bordered table-sm">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Artifacts</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.artifacts</td>
+                                        <td>@item.notes</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">No history records found.</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h4 class="section-heading">Reports</h4>
+                    @if (reports != null && reports.Any())
+                    {
+                        <table class="table table-striped table-bordered table-sm">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Report Type</th>
+                                    <th>Report Date</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in reports)
+                                {
+                                    <tr>
+                                        <td>@r.reportType</td>
+                                        <td>@(r.reportDate.HasValue ? r.reportDate.Value.ToString("dd MMM yyyy") : "-")</td>
+                                        <td>@r.reportDetails</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">No reports found.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-3">
+        @Html.ActionLink("← Back to Dashboard", "Index", "Patient", null, new { @class = "btn btn-outline-secondary" })
+    </div>
+</div>

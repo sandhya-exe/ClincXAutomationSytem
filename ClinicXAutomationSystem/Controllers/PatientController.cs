@@ -1,4 +1,4 @@
-﻿using ClinicXAutomationSystem.Models;
+using ClinicXAutomationSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +8,7 @@ using System.Data.Entity;
 
 namespace ClinicXAutomationSystem.Controllers
 {
+    [System.Web.Mvc.Authorize]
     public class PatientController : Controller
     {
         // GET: Patient
@@ -187,6 +188,16 @@ namespace ClinicXAutomationSystem.Controllers
         }
 
 
+        public ActionResult ViewHistory()
+        {
+            var currentUser = Session["CurrentUser"] as Models.CurrentUserModel;
+            int? patientID = currentUser.ReferenceToId;
+            var history = db.patientHistories.Where(h => h.patientID == patientID).ToList();
+            var reports = db.patientReports.Where(r => r.patientID == patientID).ToList();
+            ViewBag.Reports = reports;
+            return View(history);
+        }
+
         public ActionResult AddViewHistory()
         {
             var currentUser = Session["CurrentUser"] as Models.CurrentUserModel;
@@ -221,6 +232,18 @@ namespace ClinicXAutomationSystem.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpPost]
+        public ActionResult CancelAppointment(int id)
+        {
+            var appt = db.Appointments.Find(id);
+            if (appt != null && appt.Status == "PENDING")
+            {
+                db.Appointments.Remove(appt);
+                db.SaveChanges();
+            }
+            return RedirectToAction("ViewAllAppointment");
         }
 
         [HttpPost]
